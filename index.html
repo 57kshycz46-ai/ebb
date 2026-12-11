@@ -3,25 +3,186 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ebb — Email at low tide</title>
+<title>Ebb — Calm email with private AI</title>
+<meta name="description" content="Ebb sorts your inbox, summarizes email and drafts replies with AI that runs on your device. Your email never touches an Ebb server or an AI company. Data Not Collected.">
+<meta name="apple-itunes-app" content="app-id=6822906074">
+<meta property="og:title" content="Ebb — Calm email with private AI">
+<meta property="og:description" content="AI email that runs on your device. No Ebb servers, no AI company reading your mail, Data Not Collected.">
+<meta property="og:image" content="https://57kshycz46-ai.github.io/ebb/img/og.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon-64.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
 <style>
-  :root { --bg:#F4F7F8; --ink:#0E1A26; --soft:#5E6E7A; --accent:#0B8C8C; --line:rgba(14,26,38,.12); }
-  @media (prefers-color-scheme: dark) { :root { --bg:#0A1118; --ink:#EAF2F5; --soft:#9AAAB5; --accent:#3CCFC4; --line:rgba(234,242,245,.14); } }
-  body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
-  main { max-width:680px; margin:0 auto; padding:48px 20px 72px; }
-  h1 { font:600 2.1rem/1.2 ui-serif, "New York", Georgia, serif; margin:0 0 4px; }
-  h2 { font:600 1.25rem/1.3 ui-serif, "New York", Georgia, serif; margin:2.2em 0 .4em; padding-top:1.2em; border-top:1px solid var(--line); }
-  em, .soft { color:var(--soft); }
-  a { color:var(--accent); }
-  li { margin:.5em 0; }
-  footer { margin-top:3em; color:var(--soft); font-size:.9rem; }
+:root{--bg:#F3F6F8;--surface:#FFFFFF;--ink:#0E1A26;--soft:#5E6E7A;--line:#D6E0E6;--accent:#0B8C8C;--foam:#BFF3E8;--deep:#0B2540;--grad:linear-gradient(100deg,#13A3A3,#5B5FD8);--good:#0B8C8C}
+@media (prefers-color-scheme:dark){:root{--bg:#0A1017;--surface:#121C26;--ink:#EAF2F5;--soft:#9AAAB5;--line:#223140;--accent:#3CCFC4;--good:#3CCFC4}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+h1,h2,h3{font-family:ui-serif,"New York",Georgia,serif;font-weight:700;letter-spacing:-.01em}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+.eyebrow{font:600 .8rem/1 ui-rounded,-apple-system,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.soft{color:var(--soft)}
+header.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:18px;height:58px}
+.brand{display:flex;align-items:center;gap:10px;font:700 1.25rem/1 ui-serif,"New York",Georgia,serif;color:var(--ink);text-decoration:none}
+.brand img{width:30px;height:30px;border-radius:8px}
+nav{margin-left:auto;display:flex;gap:20px;font-size:.95rem}
+nav a{color:var(--soft);text-decoration:none}
+nav a:hover{color:var(--ink)}
+.hero{padding:72px 0 30px;text-align:center;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(2.4rem,6vw,4.1rem);line-height:1.06;margin:14px auto 18px;max-width:14ch}
+.hero p.lede{font-size:clamp(1.05rem,2.2vw,1.25rem);max-width:640px;margin:0 auto;color:var(--soft)}
+.hero p.lede strong{color:var(--ink);font-weight:600}
+.cta{display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap;margin:30px 0 12px}
+.btn{display:inline-block;padding:14px 26px;border-radius:999px;font-weight:600;text-decoration:none}
+.btn.primary{background:var(--grad);color:#fff;box-shadow:0 10px 30px -12px #13A3A380}
+.btn.ghost{color:var(--ink);border:1px solid var(--line);background:var(--surface)}
+.badges{display:flex;gap:10px 18px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:.9rem;color:var(--soft)}
+.badges span::before{content:"✓ ";color:var(--good);font-weight:700}
+.tide{position:absolute;left:0;right:0;bottom:-2px;height:120px;z-index:-1;opacity:.55}
+.shots{display:flex;gap:18px;overflow-x:auto;padding:26px 22px 34px;scroll-snap-type:x mandatory;max-width:1180px;margin:0 auto}
+.shots img{flex:0 0 auto;width:236px;height:auto;border-radius:26px;scroll-snap-align:center;box-shadow:0 18px 40px -22px rgba(11,37,64,.45);background:var(--surface)}
+section{padding:64px 0}
+section h2{font-size:clamp(1.8rem,3.6vw,2.6rem);line-height:1.12;margin:10px 0 12px}
+section .intro{max-width:680px;color:var(--soft);font-size:1.08rem;margin:0 0 30px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px}
+.card h3{font-size:1.15rem;margin:8px 0 6px}
+.card p{margin:0;color:var(--soft);font-size:.98rem}
+.ico{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 14%,transparent);font-size:1.15rem}
+.privacy{background:var(--deep);color:#EAF2F5;border-radius:34px;margin:0 12px;padding:64px 0}
+.privacy .intro{color:#A9BCC8}
+.privacy .card{background:rgba(255,255,255,.05);border-color:rgba(191,243,232,.16)}
+.privacy .card p{color:#A9BCC8}
+.privacy .eyebrow{color:var(--foam)}
+.privacy .ico{background:rgba(191,243,232,.14)}
+.note{margin-top:22px;padding:16px 20px;border-radius:16px;border:1px dashed rgba(191,243,232,.3);color:#C7D6DE;font-size:.95rem}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:20px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:860px;font-size:.93rem}
+th,td{text-align:left;vertical-align:top;padding:14px 16px;border-bottom:1px solid var(--line)}
+thead th{font:700 1rem/1.2 ui-serif,"New York",Georgia,serif;background:color-mix(in srgb,var(--accent) 6%,var(--surface))}
+tbody th{width:170px;font-weight:600}
+tr:last-child th,tr:last-child td{border-bottom:0}
+td.ebb,th.ebb{background:color-mix(in srgb,var(--accent) 10%,var(--surface));font-weight:600}
+td.ebb::before{content:"✓ ";color:var(--good)}
+sup a{text-decoration:none;font-size:.75em}
+.sources{font-size:.86rem;color:var(--soft);margin-top:16px}
+.sources li{margin:.3em 0}
+details{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 20px;margin:10px 0}
+summary{cursor:pointer;font-weight:600;list-style:none}
+summary::after{content:"+";float:right;color:var(--soft)}
+details[open] summary::after{content:"–"}
+details p{margin:.6em 0 0;color:var(--soft)}
+.support h2{font-size:1.5rem}
+.support li{margin:.45em 0}
+footer{padding:36px 0 60px;color:var(--soft);font-size:.9rem;border-top:1px solid var(--line)}
+footer .wrap{display:flex;gap:10px 22px;flex-wrap:wrap}
+@media (max-width:640px){nav a.hide-sm{display:none}.shots img{width:200px}section{padding:48px 0}.privacy{margin:0 6px;border-radius:26px}}
 </style>
 </head>
 <body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#"><img src="img/icon-64.png" alt="">Ebb</a>
+  <nav><a href="#features" class="hide-sm">Features</a><a href="#privacy">Privacy</a><a href="#compare">Compare</a><a href="#support" class="hide-sm">Support</a></nav>
+</div></header>
+
 <main>
-<h1>Ebb</h1>
-<p><em>Email at low tide — for iPhone, iPad, Mac and Apple Watch.</em></p>
-<p>Ebb brings iCloud, Gmail, Yahoo, Fastmail and any IMAP account into one calm inbox, with a daily brief, smart lanes, a Screener for first-time senders, tracker blocking, one-tap unsubscribe and private, on-device AI.</p>
+<div class="hero"><div class="wrap">
+  <div class="eyebrow">For iPhone, iPad and Apple Watch · Mac coming soon</div>
+  <h1>Calm email, with AI that <span class="grad">stays yours</span></h1>
+  <p class="lede">Ebb sorts your inbox into calm lanes, tells you what each email says before you open it, and drafts replies in your voice. The AI runs on your device with Apple Intelligence. <strong>Your email never touches an Ebb server or an AI company. There isn’t one.</strong></p>
+  <div class="cta">
+    <a class="btn primary" href="https://apps.apple.com/app/id6822906074">Download on the App Store</a>
+    <a class="btn ghost" href="#compare">See how Ebb compares</a>
+  </div>
+  <div class="badges"><span>Free to download</span><span>Data Not Collected</span><span>AI on your device</span><span>No Ebb servers</span><span>Trackers blocked</span><span>No ads</span></div>
+  <svg class="tide" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="tg" x1="0" x2="1"><stop offset="0" stop-color="#13A3A3" stop-opacity=".35"/><stop offset="1" stop-color="#5B5FD8" stop-opacity=".25"/></linearGradient></defs><path d="M0 70 C 240 30 420 110 720 70 S 1200 30 1440 64 V120 H0Z" fill="url(#tg)"/><path d="M0 92 C 300 62 520 122 820 92 S 1240 70 1440 90 V120 H0Z" fill="url(#tg)"/></svg>
+</div></div>
+
+<div class="shots" aria-label="Screenshots of Ebb on iPhone">
+  <img src="img/1-today.jpg" alt="Today: your morning, in one glance" width="598" height="1300" loading="eager">
+  <img src="img/2-email.jpg" alt="Summaries: every email, made clear" width="598" height="1300" loading="lazy">
+  <img src="img/3-inbox.jpg" alt="Inbox: see who needs you first" width="598" height="1300" loading="lazy">
+  <img src="img/4-ask.jpg" alt="Ask Ebb: just ask your mail" width="598" height="1300" loading="lazy">
+  <img src="img/5-orders.jpg" alt="Orders: every package, tracked" width="598" height="1300" loading="lazy">
+  <img src="img/6-catchup.jpg" alt="Catch up in seconds" width="598" height="1300" loading="lazy">
+</div>
+
+<section id="features"><div class="wrap">
+  <div class="eyebrow">Features</div>
+  <h2>Read less. Reply faster. <span class="grad">Miss nothing.</span></h2>
+  <p class="intro">Every account in one calm inbox, from iCloud, Gmail, Yahoo, Fastmail, AOL, Zoho or any IMAP provider.</p>
+  <div class="grid">
+    <div class="card"><div class="ico">☀️</div><h3>Today</h3><p>Your morning in one glance: who’s waiting on you, codes, trips, packages and spending, in one calm brief.</p></div>
+    <div class="card"><div class="ico">🗂️</div><h3>Smart lanes</h3><p>People, Reading, Updates, Money and Travel sort themselves the moment mail arrives.</p></div>
+    <div class="card"><div class="ico">🚪</div><h3>The Screener</h3><p>First-time senders wait at the door until you say yes.</p></div>
+    <div class="card"><div class="ico">✨</div><h3>Summaries</h3><p>Every email tells you what it wants before you open it.</p></div>
+    <div class="card"><div class="ico">✍️</div><h3>Replies in your voice</h3><p>Pick an answer and Ebb drafts the reply the way you write. Choices that are yours to make stay yours.</p></div>
+    <div class="card"><div class="ico">💬</div><h3>Ask Ebb</h3><p>Ask your mail anything, like “When does my flight leave?” or “Is this email a scam?”</p></div>
+    <div class="card"><div class="ico">⏱️</div><h3>Catch Me Up</h3><p>Back from a break? One short summary of what you missed and what needs you.</p></div>
+    <div class="card"><div class="ico">📦</div><h3>Orders</h3><p>Packages from every store and carrier, tracked in one place.</p></div>
+    <div class="card"><div class="ico">🛡️</div><h3>Phishing check</h3><p>Ebb warns you about emails pretending to be your bank, a carrier or a colleague.</p></div>
+    <div class="card"><div class="ico">⌚️</div><h3>Everywhere you are</h3><p>iPhone, iPad and Apple Watch, with Mac coming soon, all in sync through your own iCloud.</p></div>
+    <div class="card"><div class="ico">🕊️</div><h3>One-tap unsubscribe</h3><p>Leave a mailing list without hunting for the link.</p></div>
+    <div class="card"><div class="ico">📨</div><h3>Send later and nudges</h3><p>Schedule mail for the right moment, and get a nudge when someone hasn’t replied.</p></div>
+  </div>
+</div></section>
+
+<div class="privacy" id="privacy"><div class="wrap">
+  <div class="eyebrow">Privacy</div>
+  <h2>Private by design, not by promise</h2>
+  <p class="intro">Most AI email apps send your mail to a server so a model can read it. Ebb was built so it never has to.</p>
+  <div class="grid">
+    <div class="card"><div class="ico">📱</div><h3>AI on your device</h3><p>Summaries, drafts, Ask Ebb and Catch Me Up use the Apple Intelligence model that runs on your device. No email or prompt is sent to an AI company.</p></div>
+    <div class="card"><div class="ico">🚫</div><h3>No Ebb servers</h3><p>Ebb connects straight to your mail provider. There’s no Ebb server for your mail, contacts or passwords to pass through.</p></div>
+    <div class="card"><div class="ico">🔐</div><h3>Passwords in your Keychain</h3><p>Sign-in details stay in your device’s Keychain, protected by Apple’s security.</p></div>
+    <div class="card"><div class="ico">👁️</div><h3>Trackers blocked</h3><p>Ebb blocks known tracking pixels, so senders can’t see when you open their email. One switch blocks every remote image.</p></div>
+    <div class="card"><div class="ico">🧾</div><h3>Data Not Collected</h3><p>No ads, no analytics, no third-party code. That’s what Ebb’s App Store privacy label says, and it’s how the app is built.</p></div>
+    <div class="card"><div class="ico">💳</div><h3>Paid by you, not your data</h3><p>Ebb makes money from Ebb Pro, not from your inbox.</p></div>
+  </div>
+  <p class="note"><strong>What syncs, and where:</strong> so your summaries and drafts are ready on every device, Ebb keeps them in sync through your own iCloud account, along with your package tracking. That lives in your iCloud, not with us.</p>
+</div></div>
+
+<section id="compare"><div class="wrap">
+  <div class="eyebrow">Compare</div>
+  <h2>Where does your email go when AI reads it?</h2>
+  <p class="intro">Here’s what each company says about its AI features on its own privacy and security pages.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th></th><th class="ebb">Ebb</th><th>Superhuman</th><th>Shortwave</th><th>Spark</th><th>Gmail with Gemini</th></tr></thead>
+    <tbody>
+      <tr><th>Where the AI reads your email</th><td class="ebb">On your device</td><td>Sent to OpenAI, under a zero-retention agreement<sup><a href="#s1">1</a></sup></td><td>Shortwave’s servers, plus OpenAI and Anthropic<sup><a href="#s4">4</a></sup></td><td>Sent to Microsoft Azure OpenAI<sup><a href="#s5">5</a></sup></td><td>Google’s cloud<sup><a href="#s7">7</a></sup></td></tr>
+      <tr><th>Your mail on the company’s servers</th><td class="ebb">No. Ebb has no servers</td><td>Processes your email; stores metadata, including open and engagement data<sup><a href="#s3">3</a></sup></td><td>Yes, your mail syncs to its servers<sup><a href="#s4">4</a></sup></td><td>Server-side processing for push; stores passwords where OAuth isn’t available<sup><a href="#s6">6</a></sup></td><td>Yes, Google hosts your mail</td></tr>
+      <tr><th>AI data kept afterwards</th><td class="ebb">Only on your devices and in your iCloud</td><td>Summaries and instant replies for 90 days; Ask AI questions and answers<sup><a href="#s2">2</a></sup></td><td>—</td><td>Up to 30 days at Azure OpenAI<sup><a href="#s5">5</a></sup></td><td>Not stored without your permission<sup><a href="#s7">7</a></sup></td></tr>
+      <tr><th>Used to train AI models</th><td class="ebb">Never</td><td>Its policy allows it, with a setting to control it<sup><a href="#s3">3</a></sup></td><td>Not used to train third-party models<sup><a href="#s4">4</a></sup></td><td>No<sup><a href="#s5">5</a></sup></td><td>Not without your permission<sup><a href="#s7">7</a></sup></td></tr>
+    </tbody>
+  </table></div>
+  <ol class="sources">
+    <li id="s1"><a href="https://www.superhuman.com/subprocessors">Superhuman sub-processors</a></li>
+    <li id="s2"><a href="https://help.superhuman.com/hc/en-us/articles/38456908110227-Superhuman-AI-Overview">Superhuman AI overview</a></li>
+    <li id="s3"><a href="https://superhuman.com/legal/privacy-policy">Superhuman privacy policy</a> (effective July 6, 2026)</li>
+    <li id="s4"><a href="https://www.shortwave.com/security/">Shortwave security</a></li>
+    <li id="s5"><a href="https://sparkmailapp.com/help/spark-ai/spark-ai-security-and-data">Spark +AI security and data</a></li>
+    <li id="s6"><a href="https://sparkmailapp.com/blog/privacy-explained">Spark privacy explained</a></li>
+    <li id="s7"><a href="https://support.google.com/mail/answer/14615114">How Gemini in Gmail protects your data</a></li>
+  </ol>
+  <p class="sources">Checked December 10, 2026. Policies change, so follow the links for the latest wording. “—” means the pages we checked don’t say. Product names belong to their owners, and Ebb isn’t affiliated with them.</p>
+</div></section>
+
+<section id="faq"><div class="wrap">
+  <div class="eyebrow">Questions</div>
+  <h2>Good questions</h2>
+  <details><summary>Can anyone at Ebb read my email?</summary><p>No. Ebb has no servers, so there’s nowhere for your email to go. The app talks straight to your mail provider, and the AI runs on your device.</p></details>
+  <details><summary>What does leave my device?</summary><p>Ebb connects to your mail provider to fetch and send mail, and opens carriers’ public tracking pages for your packages. It also syncs summaries, drafts and package tracking between your devices through your own iCloud account. Nothing comes to us.</p></details>
+  <details><summary>What do I need for the AI features?</summary><p>A device that supports Apple Intelligence, with it turned on. The inbox, lanes, Screener and tracker blocking work without it.</p></details>
+  <details><summary>Which email accounts work?</summary><p>iCloud, Gmail, Yahoo, Fastmail, AOL, Zoho and any IMAP account.</p></details>
+  <details><summary>How much does Ebb cost?</summary><p>Ebb is free to download. Ebb Pro adds unlimited accounts and summaries, instant replies and drafts, writing help, Ask Ebb, send later, follow-up nudges and themes. You can pay monthly, yearly or once.</p></details>
+  <details><summary>How does Ebb make money?</summary><p>Only from Ebb Pro. There are no ads, and Ebb collects no data, so there’s nothing to sell.</p></details>
+</div></section>
+
+<section id="support" class="support"><div class="wrap">
 <h2>Adding an account</h2>
 <ul>
 <li><strong>iCloud:</strong> create an app-specific password at account.apple.com › Sign-In and Security › App-Specific Passwords.</li>
@@ -31,7 +192,11 @@
 </ul>
 <h2>Support</h2>
 <p>Questions or feedback: <a href="mailto:raghav_c@kalbhor.com">raghav_c@kalbhor.com</a></p>
-<footer><a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Use</a></footer>
+</div></section>
 </main>
+
+<footer><div class="wrap">
+  <a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Use</a><span>This site has no cookies, analytics or third-party scripts.</span>
+</div></footer>
 </body>
 </html>
